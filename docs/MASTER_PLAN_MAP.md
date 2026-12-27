@@ -102,3 +102,4 @@ The early versions were numbered ad hoc (0.15, 0.16, 0.2, 0.21). From here follo
 - 2026-11-10: v1.38.1 camera radius fix (found optimising the Ferrari F40 scene for the user: a prototype with a scale on its root prim was measured without it, so Frustum Culling hid nothing; `src/camera_optimize.py`, `tests/validate_camera.py`)
 - 2026-11-10: v1.38.2 LOD levels follow the hero materials (found giving the Ferrari F40 scene random Lookdev colours: far cars stayed white; `lodgen_rebind`, `tests/validate_lodgen.py`)
 - 2026-11-19: v1.38.3 a USD File prototype without a default prim (Quixel variants) uses its only top level prim (user report: arraytron3 error); v1.38.2 archived.
+- 2026-12-28: v1.39.0 Deploy From Asset Gallery with thumbnails, search and filters; Rows up to 10,000 (user requests).

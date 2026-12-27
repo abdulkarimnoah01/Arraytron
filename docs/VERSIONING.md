@@ -69,7 +69,8 @@ Adopted 2026-10-04 (first as zero-padded `vMM.mm.pp`, then simplified the same d
 | v1.37.0 | - | `arraytron::instancer::1.37.0` | Prototype sockets: Import Prototype Inputs fills the Prototype Bank and the Asset Library from Prototype Inputs 2 - 4; Arraytron Stamp 0.12.0 has it too; both builds |
 | v1.38.0 | - | `arraytron::instancer::1.38.0` | Saved masks: Save Mask (a grid in the stage and a named primvar), Mask Source Upstream Mask, the offer when nodes are wired; both builds |
 | v1.38.1 | - | `arraytron::instancer::1.38.1` | Camera Optimisation measures a prototype with the scale on its root prim (Frustum Culling, Screen Size LOD); both builds |
-| **v1.38.3** (current) | - | `arraytron::instancer::1.38.3` | A USD File prototype without a default prim but with one top level prim uses that prim (Quixel variants); the Asset Library records it; both builds |
+| **v1.39.0** (current) | - | `arraytron::instancer::1.39.0` | Deploy From Asset Gallery (thumbnail window, search and filters, straight into the Prototype Bank); Rows up to 10,000; both builds |
+| v1.38.3 | - | `arraytron::instancer::1.38.3` | A USD File prototype without a default prim but with one top level prim uses that prim (Quixel variants); the Asset Library records it; both builds |
 | v1.38.2 | - | `arraytron::instancer::1.38.2` | The generated LOD levels use the materials of the hero prototype copy; both builds |
 | v1.36.0 | - | `arraytron::instancer::1.36.0` | Paint Engine 2.0: BrushCore shared with Arraytron Stamp 0.11.0 (continuous strokes, independent density and scale falloff, the sculpt brushes, HUD levels, a radial menu); Classic Dabs keeps the v0.6.0 brush; both builds |
 | v1.35.0 | - | `arraytron::instancer::1.35.0` | The Edit tab (select and edit instances live, the Edit mode of Arraytron Stamp) and the Lookdev tab (materials per prototype, per-instance values in the material network); both builds |

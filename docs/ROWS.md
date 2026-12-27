@@ -4,7 +4,7 @@ The linear Distribution Modes (**Line**, **Circle / Radial**, **Curve**) scatter
 
 | Control | Meaning |
 | --- | --- |
-| Rows | How many rows (1 to 50). **Line**: rows next to each other. **Circle**: concentric rings. **Curve**: copies of the curve pushed to the side. The Count / Spacing of the mode is the number of points of **one row**, so the total is Rows times that. |
+| Rows | How many rows (1 to 10000 since v1.39.0; the slider goes to 50, type a bigger number). **Line**: rows next to each other. **Circle**: concentric rings. **Curve**: copies of the curve pushed to the side. The Count / Spacing of the mode is the number of points of **one row**, so the total is Rows times that. |
 | Row Spacing | Distance between two rows, sideways from the path (horizontal and perpendicular to it; for a Circle in its plane, radially). |
 | Centre The Rows | On (default): the rows are spread around the path (the middle one on it for an odd number of rows). Off: the path is the first row and the others follow on one side (a Circle: outwards). |
 | Random Offset | 0 to 1: each point is moved sideways by a random amount of up to this fraction of half the Row Spacing, so the rows are not straight lines. Works with one row too (a rough band along the path). |

@@ -1,4 +1,4 @@
-# Arraytron user guide (v1.38.3)
+# Arraytron user guide (v1.39.0)
 
 Saved masks (v1.38.0): in Scatter > Mask > Save, Cache And Export switch on Save Mask For Other Arraytron Nodes (and type a Mask Name if you like); the mask is saved in the stage and on every instance as `primvars:<name>`. In a node wired below, choose Mask Source > Upstream Mask and tick the mask, or accept the window that offers it when you wire the node. See `docs/SAVED_MASKS.md`.
 

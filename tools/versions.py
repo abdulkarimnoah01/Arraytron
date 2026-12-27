@@ -83,9 +83,10 @@ VERSIONS={
  'v1.38.1':dict(old='-',type='arraytron::instancer::1.38.1',h205=True),     # Camera Optimisation measures a prototype with the scale on its root prim (frustum culling and screen-size LOD of a scaled car)
  'v1.38.2':dict(old='-',type='arraytron::instancer::1.38.2',h205=True),     # the generated LOD levels follow the materials of the hero prototype (Lookdev colours, edits after the instancer)
  'v1.38.3':dict(old='-',type='arraytron::instancer::1.38.3',h205=True),     # a USD File prototype without a default prim but with one top level prim (Quixel variants) uses that prim
+ 'v1.39.0':dict(old='-',type='arraytron::instancer::1.39.0',h205=True),     # Deploy From Asset Gallery: pick gallery assets straight into the Prototype Bank
      # the Field Stack offers Height, Distance, Exclusion and Mask (keep points off the mask, on it or around it), Mask Effect None
 }
-CURRENT='v1.38.3'
+CURRENT='v1.39.0'
 # Other spellings still accepted on command lines: the first ad-hoc tags, and the short-lived zero-padded ids (v00.03.05).
 ALIASES={'v01':'v0.1.0','v015':'v0.1.5','v016':'v0.1.6','v02':'v0.2.0','v021':'v0.2.1','v03':'v0.3.0','v035':'v0.3.5',
          '0.1':'v0.1.0','0.15':'v0.1.5','0.16':'v0.1.6','0.2':'v0.2.0','0.21':'v0.2.1','0.3':'v0.3.0','0.35':'v0.3.5',

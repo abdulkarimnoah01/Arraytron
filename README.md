@@ -24,9 +24,9 @@ A Solaris (LOPs) instancer for Houdini 22 and 20.5 / 21: scatter USD prototypes 
 
 **Updating:** click **Check for Updates** on the *Arraytron* shelf in Houdini. It reads the latest release from GitHub, shows what is new and installs it after you say yes; nothing is checked in the background. Details, rollback and publishing a release: `INSTALL.md`.
 
-# Arraytron v1.38.3 (current)
+# Arraytron v1.39.0 (current)
 
-`dist/Arraytron_v1.38.3.hda` (type `arraytron::instancer::1.38.3`) for Houdini 22.0.368 and **`otls_h205/Arraytron_v1.38.3_H205.hda` for Houdini 20.5 and 21** (same node, same parameters, same USD output; built with hython 20.5.445, tested in 20.5.445 and 21.0.440 headless, see `docs/PORT_HOUDINI_205.md`), with the demos in `dist/` and `otls_h205/`; **`Arraytron_v1.30.0_all_demos.hip` (and `Arraytron_v1.30.0_H205_all_demos.hip`) holds every demo as a separate network in one scene.** The installer picks the right build for every Houdini it finds. Start with the **[user guide](docs/USER_GUIDE.md)**; the full list of documents is `docs/INDEX.md`.
+`dist/Arraytron_v1.39.0.hda` (type `arraytron::instancer::1.39.0`) for Houdini 22.0.368 and **`otls_h205/Arraytron_v1.39.0_H205.hda` for Houdini 20.5 and 21** (same node, same parameters, same USD output; built with hython 20.5.445, tested in 20.5.445 and 21.0.440 headless, see `docs/PORT_HOUDINI_205.md`), with the demos in `dist/` and `otls_h205/`; **`Arraytron_v1.30.0_all_demos.hip` (and `Arraytron_v1.30.0_H205_all_demos.hip`) holds every demo as a separate network in one scene.** The installer picks the right build for every Houdini it finds. Start with the **[user guide](docs/USER_GUIDE.md)**; the full list of documents is `docs/INDEX.md`.
 
 A Solaris instancer that scatters USD prototypes with a native UsdGeomPointInstancer. Nine tabs in workflow order: **Prototypes** (Prototype Bank, selection, LOD / proxy prims), **Scatter** (Line, Area, Grid, Circle, Curve, Surface, **Paint**, **Cluster**, **Imported Points**, **Instance Place**, and **Falloff**), **Variation** (variation, Mask, **Field Stack**), **Spacing** (**Separation** with priority, **Avoid Geometry**), **Physics** (Physics Settle), **Animate** (Grow), **Optimize** (camera culling, LOD generator, primvars), **Debugging** (instance overrides, debug views), **Export** (USD export, what the node stores).
 
@@ -72,7 +72,8 @@ A Solaris instancer that scatters USD prototypes with a native UsdGeomPointInsta
 | v1.27.0 | **Full mask brush**: Foreground / Background, Smooth, Multiply, Maximum, Minimum, Sample, Shift / Ctrl operations, symmetry, Fill, drag-resize |
 | v1.28.0 | **Houdini Paint**: paint the mask with Houdini's own Attribute Paint brush (heat map) on a helper, Finish And Scatter bakes it and scatters |
 | v1.29.0 | **Group Children**: a Prototype Bank source type; every child prim of a group (/Group/* or a name pattern) becomes a prototype |
-| **v1.38.3** | **Fix**: a USD File prototype without a default prim but with one top level prim (Quixel variant files) now works, and the Asset Library records its prim |
+| **v1.39.0** | **Deploy From Asset Gallery**: a thumbnail window of the Asset Gallery with search, tag / folder / type / favourite filters and sorting puts the ticked assets straight into the Prototype Bank; Rows up to 10,000 |
+| v1.38.3 | **Fix**: a USD File prototype without a default prim but with one top level prim (Quixel variant files) now works, and the Asset Library records its prim |
 | v1.38.2 | The generated LOD levels use the materials of the hero prototype copy (Lookdev colours reach every level) |
 | v1.38.1 | Camera Optimisation measures a prototype with the scale on its root prim (Frustum Culling and Screen Size LOD of a scaled car) |
 | v1.38.0 | **Saved masks**: Save Mask writes the final mask as a grid in the stage and a named primvar, Mask Source Upstream Mask reads it in the nodes below, and a window offers it when nodes are wired |

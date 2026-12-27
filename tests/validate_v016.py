@@ -555,7 +555,7 @@ BARREL={'type':0,'prim':'/World/Props/Barrel'}     # merged in from Prototype In
 ROCK={'type':2,'file':str(ROOT/'dist/test_assets/rock.usda')}
 def bank_ui():
     g=a.parmTemplateGroup();src=g.find('tab_source') if NEWUI else g.find('source')
-    assert ([n for n in flat(src.parmTemplates()) if not n.startswith(('copy_','proto_import'))] if NEWUI else [t.name() for t in src.parmTemplates()])==(['protos','proto_mode']+(['proto_percent'] if a.parm('imp_sop') is not None else [])+['proto_summary','proto_seed','outputpath'] if NEWUI else ['outputpath','protos','proto_mode','proto_seed','proto_summary'])
+    assert ([n for n in flat(src.parmTemplates()) if not n.startswith(('copy_','proto_import','proto_gallery'))] if NEWUI else [t.name() for t in src.parmTemplates()])==(['protos','proto_mode']+(['proto_percent'] if a.parm('imp_sop') is not None else [])+['proto_summary','proto_seed','outputpath'] if NEWUI else ['outputpath','protos','proto_mode','proto_seed','proto_summary'])
     bank=g.find('protos');assert bank.folderType()==hou.folderType.MultiparmBlock and bank.defaultValue()==1
     names=[t.name() for t in bank.parmTemplates()]
     assert names==['proto_on#','proto_type#','proto_prim#','proto_input#','proto_inprim#','proto_file#','proto_fileprim#','proto_sop#','proto_weight#','proto_scale#','proto_scalevar#','proto_rot#']+(['proto_lod1#','proto_lod2#','proto_proxy#'] if a.parm('cam_on') is not None else []),names

@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import versions
 VID=versions.resolve(sys.argv[1] if len(sys.argv)>1 else versions.CURRENT)
-PREVIOUS={'v1.38.3':'v1.38.2','v1.38.2':'v1.38.1','v1.38.1':'v1.38.0','v1.38.0':'v1.37.0','v1.37.0':'v1.36.0','v1.36.0':'v1.35.0','v1.35.0':'v1.34.1','v1.34.1':'v1.34.0','v1.34.0':'v1.33.0','v1.33.0':'v1.32.0','v1.32.0':'v1.31.1','v1.31.1':'v1.31.0','v1.31.0':'v1.30.1','v1.30.1':'v1.30.0','v1.30.0':'v1.29.0','v1.18.0':'v1.17.0','v1.19.0':'v1.18.0','v1.20.0':'v1.19.0','v1.21.0':'v1.20.0','v1.21.1':'v1.21.0','v1.22.0':'v1.21.1','v1.23.0':'v1.22.0','v1.24.0':'v1.23.0','v1.25.0':'v1.24.0','v1.25.1':'v1.25.0','v1.21.1':'v1.21.0','v1.22.0':'v1.21.1','v1.23.0':'v1.22.0','v1.24.0':'v1.23.0','v1.25.0':'v1.24.0','v1.25.1':'v1.25.0'}[VID]
+PREVIOUS={'v1.39.0':'v1.38.3','v1.38.3':'v1.38.2','v1.38.2':'v1.38.1','v1.38.1':'v1.38.0','v1.38.0':'v1.37.0','v1.37.0':'v1.36.0','v1.36.0':'v1.35.0','v1.35.0':'v1.34.1','v1.34.1':'v1.34.0','v1.34.0':'v1.33.0','v1.33.0':'v1.32.0','v1.32.0':'v1.31.1','v1.31.1':'v1.31.0','v1.31.0':'v1.30.1','v1.30.1':'v1.30.0','v1.30.0':'v1.29.0','v1.18.0':'v1.17.0','v1.19.0':'v1.18.0','v1.20.0':'v1.19.0','v1.21.0':'v1.20.0','v1.21.1':'v1.21.0','v1.22.0':'v1.21.1','v1.23.0':'v1.22.0','v1.24.0':'v1.23.0','v1.25.0':'v1.24.0','v1.25.1':'v1.25.0','v1.21.1':'v1.21.0','v1.22.0':'v1.21.1','v1.23.0':'v1.22.0','v1.24.0':'v1.23.0','v1.25.0':'v1.24.0','v1.25.1':'v1.25.0'}[VID]
 TYPE=versions.type_name(VID);OLD_TYPE=versions.type_name(PREVIOUS)
 WORK=Path(tempfile.mkdtemp(prefix='arraytron_library_'));checks=[];MUTATE=os.environ.get('ARRAYTRON_MUTATE')
 LIB=WORK/'lib';os.environ['ARRAYTRON_LIBRARY']=str(LIB)
@@ -154,7 +154,7 @@ def unchanged():
                 o.append(t.name())
                 if t.type() in (hou.parmTemplateType.Folder,hou.parmTemplateType.FolderSet) and hasattr(t,'parmTemplates'):walk(t.parmTemplates())
         walk(g.entries());return o
-    assert set(n for n in names(old) if not n.startswith('ui_'))<=set(names(new)) and all(n.startswith(('proto_import','paint_engine','paint_noise','paint_preset','paint_dens_','paint_scale_','paint_f_','brush_','erase_soft','scale_mode','scale_target','push_mode','orient_mode','paint_swap_row','clone_','paint_clone','edit_','lk_','tab_edit','tab_lookdev','mirror','tab_mirror','tab_source','biome_','noise_','view_mode','copy_','viz_','mask_viz','mask_noise','ui_','mask_brush','mask_paint','mask_hpaint','mask_gamma','mask_curve','mask_outrange','mask_sym','surface_dir','surface_light','surface_spread','surface_soft','surface_opp','bound_gizmo','surface_proxy','surface_ghost','scatter_info','surface_limit','field_m','blast_','fall_mask_','mask_fade_','mask_scale_curve','mask_export_','mask_bake_go','mask_save_go','mask_load_go','mstage_','mup_')) for n in set(names(new))-set(names(old)))                    # nothing removed or moved; a later release may add Biome fields only
+    assert set(n for n in names(old) if not n.startswith('ui_'))<=set(names(new)) and all(n.startswith(('proto_gallery','proto_import','paint_engine','paint_noise','paint_preset','paint_dens_','paint_scale_','paint_f_','brush_','erase_soft','scale_mode','scale_target','push_mode','orient_mode','paint_swap_row','clone_','paint_clone','edit_','lk_','tab_edit','tab_lookdev','mirror','tab_mirror','tab_source','biome_','noise_','view_mode','copy_','viz_','mask_viz','mask_noise','ui_','mask_brush','mask_paint','mask_hpaint','mask_gamma','mask_curve','mask_outrange','mask_sym','surface_dir','surface_light','surface_spread','surface_soft','surface_opp','bound_gizmo','surface_proxy','surface_ghost','scatter_info','surface_limit','field_m','blast_','fall_mask_','mask_fade_','mask_scale_curve','mask_export_','mask_bake_go','mask_save_go','mask_load_go','mstage_','mup_')) for n in set(names(new))-set(names(old)))                    # nothing removed or moved; a later release may add Biome fields only
     for mode,extra in ((0,dict(line_count=12)),(1,dict(area_count=30)),(3,dict(circle_count=9))):
         pa,a=out(fresh_node(st,sc,name='N%d'%mode,mode=mode,proto_prim1='/World/Props/Ball',**extra));pb,b=out(fresh_node(st,sc,typ=OLD_TYPE,name='O%d'%mode,mode=mode,proto_prim1='/World/Props/Ball',**extra))
         assert len(a['ids'])>0 and np.array_equal(a['ids'],b['ids']) and np.array_equal(a['pos'],b['pos']),mode
@@ -175,12 +175,35 @@ def noprim():
     except hou.OperationFailed:pass
     errs=[str(x) for c in a.allSubChildren() for x in c.errors()]+[str(x) for x in a.errors()];assert any('has no default prim and 2 top level prims' in x for x in errs),errs    # several top level prims: the node says so
 
+def deploy():
+    """Deploy From Asset Gallery: the chosen gallery assets become USD File rows; nothing goes to the Asset Library; Replace The Bank."""
+    clean();st,sc=new_scene('deploy');a=fresh_node(st,sc,mode=0,line_count=4,line_length=3.0);m=module(a)
+    class Source:
+        items={'r':('Rock',ROCK),'t':('Tree',TREE),'s':('Snapshot','x.png')}
+        def itemIds(self):return list(self.items)
+        def label(self,i):return self.items[i][0]
+        def filePath(self,i):return self.items[i][1]
+        def thumbnail(self,i):return b''
+        def tags(self,i):return []
+    assert m.deploy_gallery(a,['r','t','s'],Source())==[1,2]                                                                                    # the untouched default row is replaced, the snapshot is not offered
+    assert [(a.evalParm('proto_type%d'%i),a.evalParm('proto_file%d'%i),a.evalParm('proto_fileprim%d'%i)) for i in (1,2)]==[(2,ROCK,'/Rock'),(2,TREE,'/Tree')]
+    assert not m.load_library()['assets']                                                                                                        # the Asset Library is not touched
+    pi,o=out(a);assert len(pi.GetPrototypesRel().GetTargets())==2 and len(o['ids'])==4
+    assert m.deploy_gallery(a,[],Source())==[] and a.evalParm('protos')==2
+    a.parm('proto_import_replace').set(1);assert m.deploy_gallery(a,['t'],Source())==[1] and a.evalParm('protos')==1 and a.evalParm('proto_file1')==TREE
+    assert 'deploy_gallery' in a.parmTemplateGroup().find('proto_gallery').scriptCallback()
+    f=m.filter_gallery;A=[dict(id='a',name='Office Tower',file='X:/k/city/t.usdc',tags=['city','tall'],star=True,modified=2),dict(id='b',name='Oak',file='X:/k/plants/oak.usda',tags=['plant','tall'],star=False,modified=5)]
+    ids=lambda **k:[x['id'] for x in f(A,**k)]
+    assert ids()==['b','a'] and ids(sort=1)==['a','b'] and ids(sort=2)==['b','a'] and ids(text='tall -oak')==['a'] and ids(text='plants')==['b'] and ids(tags=['city','plant'])==['b','a']
+    assert ids(tags=['city','plant'],every_tag=True)==[] and ids(folder='X:/k/city')==['a'] and ids(suffix='.usda')==['b'] and ids(starred=True)==['a'] and ids(only={'b'})==['b']
+
 def main():
     for name,func in (('Categories and assets: defaults, add / rename / delete / order, dedupe, search by name and tag, edit, nothing lost with a category',categories_and_assets),
                       ('The file: round trip, atomic save, a broken file kept aside, ARRAYTRON_LIBRARY',file_roundtrip),
                       ('Importing: USD files and folders, an Asset Catalog data source with thumbnails (snapshots and nodes skipped), thumbnails removed with the asset',importing),
                       ('Add to Bank on a real node: default row replaced, new rows, a chosen row, the prototypes really come from the files, an edited row kept',bank),
                       ('A USD file without a default prim: its only top level prim is used by the library and the node; several top level prims give a clear error',noprim),
+                      ('Deploy From Asset Gallery: chosen assets straight into the Prototype Bank, not into the library, Replace The Bank',deploy),
                       ('Panel code in the HDA section and the module functions; no name clash',panel_and_module),
                       ('The previous release unchanged: same parameters and output',unchanged)):check(name,func)
     result={'houdini':hou.applicationVersionString(),'hda':TYPE,'checks':checks,'mutation':MUTATE}

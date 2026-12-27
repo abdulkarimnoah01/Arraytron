@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import versions
 VID=versions.resolve(sys.argv[1] if len(sys.argv)>1 else versions.CURRENT)
-PREVIOUS={'v1.38.3':'v1.34.1','v1.38.2':'v1.34.1','v1.38.1':'v1.34.1','v1.38.0':'v1.34.1','v1.37.0':'v1.34.1','v1.36.0':'v1.34.1','v1.35.0':'v1.34.1'}[VID]          # the version before the Lookdev tab
+PREVIOUS={'v1.39.0':'v1.34.1','v1.38.3':'v1.34.1','v1.38.2':'v1.34.1','v1.38.1':'v1.34.1','v1.38.0':'v1.34.1','v1.37.0':'v1.34.1','v1.36.0':'v1.34.1','v1.35.0':'v1.34.1'}[VID]          # the version before the Lookdev tab
 TYPE=versions.type_name(VID);OLD_TYPE=versions.type_name(PREVIOUS)
 WORK=Path(tempfile.mkdtemp(prefix='arraytron_lookdev_'));checks=[];MUTATE=os.environ.get('ARRAYTRON_MUTATE')
 MATERIALS='''from pxr import UsdShade, Sdf, Gf

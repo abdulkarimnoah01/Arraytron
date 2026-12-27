@@ -183,6 +183,177 @@ class GalleryDialog(QtWidgets.QDialog):
     def chosen(self):
         return {item.data(QtCore.Qt.UserRole) for item in self.grid.selectedItems()}
 
+class DeployDialog(QtWidgets.QDialog):
+    """Deploy From Asset Gallery: every USD asset of the Asset Gallery with its thumbnail; tick any number, filter and sort, Add To Bank."""
+    def __init__(self, source, replace=False, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle('Deploy From Asset Gallery')
+        self.resize(980, 660)
+        self.source, self.assets, self.chosen, self.icons = source, [], set(), {}
+        outer = QtWidgets.QVBoxLayout(self)
+        top = QtWidgets.QHBoxLayout()
+        self.search = QtWidgets.QLineEdit()
+        self.search.setPlaceholderText('Search name, folder or tag (several words; -word leaves out)')
+        self.search.setClearButtonEnabled(True)
+        top.addWidget(self.search, 1)
+        self.folder = QtWidgets.QComboBox()
+        self.suffix = QtWidgets.QComboBox()
+        self.sort = QtWidgets.QComboBox()
+        self.sort.addItems(list(GALLERY_SORTS))
+        for combo in (self.folder, self.suffix, self.sort):
+            top.addWidget(combo)
+        database = QtWidgets.QPushButton('Database...')
+        database.setToolTip('Open another Asset Gallery database (.db) for this window')
+        database.clicked.connect(self.open_database)
+        top.addWidget(database)
+        outer.addLayout(top)
+        middle = QtWidgets.QHBoxLayout()
+        side = QtWidgets.QVBoxLayout()
+        self.starred = QtWidgets.QCheckBox('Favourites only')
+        self.only = QtWidgets.QCheckBox('Selected only')
+        self.every = QtWidgets.QCheckBox('Match all ticked tags')
+        side.addWidget(self.starred)
+        side.addWidget(self.only)
+        side.addWidget(QtWidgets.QLabel('Tags'))
+        self.tags = QtWidgets.QListWidget()
+        side.addWidget(self.tags, 1)
+        side.addWidget(self.every)
+        untag = QtWidgets.QPushButton('Clear filters')
+        untag.clicked.connect(self.clear_filters)
+        side.addWidget(untag)
+        holder = QtWidgets.QWidget()
+        holder.setLayout(side)
+        holder.setFixedWidth(210)
+        middle.addWidget(holder)
+        self.grid = QtWidgets.QListWidget()
+        self.grid.setViewMode(QtWidgets.QListView.IconMode)
+        self.grid.setResizeMode(QtWidgets.QListView.Adjust)
+        self.grid.setMovement(QtWidgets.QListView.Static)
+        self.grid.setSelectionMode(QtWidgets.QAbstractItemView.NoSelection)
+        self.grid.setWordWrap(True)
+        middle.addWidget(self.grid, 1)
+        outer.addLayout(middle, 1)
+        bottom = QtWidgets.QHBoxLayout()
+        self.count = QtWidgets.QLabel('')
+        bottom.addWidget(self.count, 1)
+        bottom.addWidget(QtWidgets.QLabel('Size'))
+        self.size = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.size.setRange(64, 256)
+        self.size.setValue(128)
+        self.size.setFixedWidth(130)
+        bottom.addWidget(self.size)
+        self.replace = QtWidgets.QCheckBox('Replace The Bank')
+        self.replace.setChecked(replace)
+        bottom.addWidget(self.replace)
+        for label, slot in (('Select shown', self.select_shown), ('Clear selection', self.clear_selection), ('Cancel', self.reject)):
+            button = QtWidgets.QPushButton(label)
+            button.setAutoDefault(False)
+            button.clicked.connect(slot)
+            bottom.addWidget(button)
+        self.add = QtWidgets.QPushButton('Add To Bank')
+        self.add.setAutoDefault(False)
+        self.add.clicked.connect(self.accept)
+        bottom.addWidget(self.add)
+        outer.addLayout(bottom)
+        self.search.textChanged.connect(self.refresh)
+        for combo in (self.folder, self.suffix, self.sort):
+            combo.currentIndexChanged.connect(self.refresh)
+        for box in (self.starred, self.only, self.every):
+            box.toggled.connect(self.refresh)
+        self.tags.itemChanged.connect(self.refresh)
+        self.size.valueChanged.connect(self.refresh)
+        self.grid.itemClicked.connect(self.toggle_item)
+        self.load()
+
+    def load(self):
+        self.assets = gallery_assets(self.source) if self.source is not None else []
+        self.chosen &= {a['id'] for a in self.assets}
+        self.icons = {}
+        for asset in self.assets:
+            pixmap = QtGui.QPixmap()
+            if asset['thumb'] and pixmap.loadFromData(bytes(asset['thumb'])):
+                self.icons[asset['id']] = QtGui.QIcon(pixmap)
+            else:
+                self.icons[asset['id']] = _placeholder_icon({'name': asset['name'], 'category': ''})
+        for combo, first, values, label in ((self.folder, 'All folders', sorted({os.path.dirname(a['file']) for a in self.assets}), lambda v: '/'.join(v.split('/')[-2:])),
+                                            (self.suffix, 'All types', sorted({os.path.splitext(a['file'])[1].lower() for a in self.assets}), str)):
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(first, '')
+            for value in values:
+                combo.addItem(label(value), value)
+            combo.blockSignals(False)
+        counts = {}
+        for asset in self.assets:
+            for tag in asset['tags']:
+                counts[tag] = counts.get(tag, 0) + 1
+        self.tags.blockSignals(True)
+        self.tags.clear()
+        for tag in sorted(counts, key=str.lower):
+            item = QtWidgets.QListWidgetItem('%s  (%d)' % (tag, counts[tag]))
+            item.setData(QtCore.Qt.UserRole, tag)
+            item.setCheckState(QtCore.Qt.Unchecked)
+            self.tags.addItem(item)
+        self.tags.blockSignals(False)
+        self.refresh()
+
+    def shown(self):
+        ticked = [self.tags.item(i).data(QtCore.Qt.UserRole) for i in range(self.tags.count()) if self.tags.item(i).checkState() == QtCore.Qt.Checked]
+        return filter_gallery(self.assets, self.search.text(), ticked, self.every.isChecked(), self.folder.currentData() or '', self.suffix.currentData() or '',
+                              self.starred.isChecked(), self.chosen if self.only.isChecked() else None, self.sort.currentIndex())
+
+    def refresh(self, *unused):
+        size = self.size.value()
+        self.grid.setIconSize(QtCore.QSize(size, size))
+        self.grid.setGridSize(QtCore.QSize(size + 34, size + 52))
+        self.grid.clear()
+        for asset in self.shown():
+            item = QtWidgets.QListWidgetItem(self.icons[asset['id']], asset['name'])
+            item.setData(QtCore.Qt.UserRole, asset['id'])
+            item.setFlags(QtCore.Qt.ItemIsEnabled)                       # not user checkable: a click anywhere on the tile ticks it (once)
+            item.setToolTip('%s\n%s' % (asset['file'], ', '.join(asset['tags'])))
+            self.mark(item)
+            self.grid.addItem(item)
+        self.counts()
+
+    def mark(self, item):
+        ticked = item.data(QtCore.Qt.UserRole) in self.chosen
+        item.setCheckState(QtCore.Qt.Checked if ticked else QtCore.Qt.Unchecked)
+        item.setBackground(QtGui.QBrush(QtGui.QColor(90, 70, 20)) if ticked else QtGui.QBrush())
+
+    def counts(self):
+        self.count.setText('%d selected, %d of %d shown' % (len(self.chosen), self.grid.count(), len(self.assets)))
+        self.add.setText('Add To Bank (%d)' % len(self.chosen))
+        self.add.setEnabled(bool(self.chosen))
+
+    def toggle_item(self, item):
+        self.chosen ^= {item.data(QtCore.Qt.UserRole)}
+        self.mark(item)
+        self.counts()
+
+    def select_shown(self):
+        self.chosen |= {a['id'] for a in self.shown()}
+        self.refresh()
+
+    def clear_selection(self):
+        self.chosen = set()
+        self.refresh()
+
+    def clear_filters(self):
+        self.search.clear()
+        for box in (self.starred, self.only, self.every):
+            box.setChecked(False)
+        self.folder.setCurrentIndex(0)
+        self.suffix.setCurrentIndex(0)
+        for i in range(self.tags.count()):
+            self.tags.item(i).setCheckState(QtCore.Qt.Unchecked)
+
+    def open_database(self):
+        path, _ = QtWidgets.QFileDialog.getOpenFileName(self, 'Open an Asset Gallery database', '', 'Asset databases (*.db)')
+        if path:
+            self.source = hou.AssetGalleryDataSource(path)
+            self.load()
+
 class LibraryPanel(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)

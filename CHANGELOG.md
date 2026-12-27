@@ -2,6 +2,14 @@
 
 Newest first. Versions are plain `vMAJOR.MINOR.PATCH`; every release is its own node type `arraytron::instancer::<version>`. Each release reproduces the previous one exactly with its new features off (tested). Details: `docs/VERSIONING.md`, `STATUS.md`, `docs/DECISIONS.md`.
 
+## v1.39.0 - Deploy From Asset Gallery
+
+* **Deploy From Asset Gallery** (Prototypes tab): a window with the thumbnails of the Solaris Asset Gallery (Asset Catalog). Tick any number of USD assets and **Add To Bank**: each becomes a USD File row of the Prototype Bank, without going through the Asset Library.
+* **Search and filters:** words matched against name, folder and tags (`-word` leaves out); a tag checklist (any or all ticked); folder, file type, Favourites only, Selected only; sort by name, date or folder; thumbnail size slider; Select shown, Clear selection, Replace The Bank, and **Database...** to open another gallery `.db`.
+* **Rows** (Line, Circle, Curve) go up to 10,000 instead of 50 (the slider still stops at 50; type a bigger number).
+* New document `docs/OPTIMIZATION_AND_PERFORMANCE.md`: camera culling, levels of detail, proxy displays, big surfaces and caches on one page.
+* Everything else is unchanged. Houdini 22 and 20.5 / 21. `tests/validate_library.py` has a new group (8).
+
 ## v1.38.3 - A USD file without a default prim
 
 * **Fix: a USD File prototype whose file has no default prim stopped the node** (`Prototype 1: ... has no default prim; type its Prim Path`). Quixel variant files (for example `NordicCostal_NordicCostal_11.usd`, a layer over `../NordicCostal.usd`) are like that: no default prim, one top level prim. Such a file now works without a Prim Path: its only top level prim is used. A file with several top level prims and no default prim still says so (`has no default prim and N top level prims; type its Prim Path`).

@@ -206,7 +206,15 @@ def gallery_assets(source):
             tags = list(source.tags(item))
         except Exception:
             tags = []
-        found.append({'id': item, 'name': source.label(item) or os.path.splitext(os.path.basename(path))[0], 'file': str(path).replace('\\', '/'), 'tags': tags, 'thumb': thumb})
+        try:
+            star = bool(source.isStarred(item))
+        except Exception:
+            star = False
+        try:
+            modified = int(source.modificationDate(item))
+        except Exception:
+            modified = 0
+        found.append({'id': item, 'name': source.label(item) or os.path.splitext(os.path.basename(path))[0], 'file': str(path).replace('\\', '/'), 'tags': tags, 'thumb': thumb, 'star': star, 'modified': modified})
     return found
 
 def import_gallery(data, source, item_ids=None, category=None, folder=None):
@@ -220,6 +228,62 @@ def import_gallery(data, source, item_ids=None, category=None, folder=None):
             asset['thumb'] = save_thumbnail(item['thumb'], asset['id'], folder)
         out.append(asset)
     return out
+
+GALLERY_SORTS = ('Name A-Z', 'Name Z-A', 'Newest first', 'Oldest first', 'Folder')
+
+def filter_gallery(assets, text='', tags=(), every_tag=False, folder='', suffix='', starred=False, only=None, sort=0):
+    """The assets the picker shows. text: words that must all be in the name, file path or tags (-word must not be); tags: the ticked tags (any of them, or all with every_tag); folder and suffix:
+    exact folder of the file and file type; starred: favourites only; only: a set of ids (Selected only); sort: an index of GALLERY_SORTS."""
+    words = str(text).lower().split()
+    wanted = set(tags)
+    found = []
+    for asset in assets:
+        hay = ' '.join([asset['name'], asset['file']] + list(asset['tags'])).lower()
+        if any((w[1:] in hay) if w.startswith('-') and len(w) > 1 else (w not in hay) for w in words):
+            continue
+        if wanted and not (wanted <= set(asset['tags']) if every_tag else wanted & set(asset['tags'])):
+            continue
+        if folder and os.path.dirname(asset['file']) != folder:
+            continue
+        if suffix and os.path.splitext(asset['file'])[1].lower() != suffix:
+            continue
+        if starred and not asset.get('star'):
+            continue
+        if only is not None and asset['id'] not in only:
+            continue
+        found.append(asset)
+    keys = (lambda a: a['name'].lower(), lambda a: a['name'].lower(), lambda a: -a.get('modified', 0), lambda a: a.get('modified', 0), lambda a: (os.path.dirname(a['file']).lower(), a['name'].lower()))
+    return sorted(found, key=keys[sort], reverse=sort == 1)
+
+def library_ui(node):
+    """The Qt code of the HDA (section ModePalette.py) as a namespace, for the windows a button opens."""
+    import hou
+    space = {'hou': hou}
+    exec(compile(node.type().definition().sections()['ModePalette.py'].contents(), 'ModePalette.py', 'exec'), space)
+    return space
+
+def deploy_gallery(node, item_ids=None, source=None):
+    """The button Deploy From Asset Gallery (v1.39.0): a window with the thumbnails of the Solaris Asset Gallery (search, tag / folder / type / favourite filters, sorting) where one or more USD assets
+    are ticked and put straight into the Prototype Bank (nothing is added to the Asset Library). With Replace The Bank on, the old rows go first. `item_ids` and `source` stand in for the window and the
+    gallery in the tests. Returns the row numbers."""
+    import hou
+    if source is None:
+        source = hou.ui.sharedAssetGalleryDataSource(None)
+    replace = node.parm('proto_import_replace')
+    if item_ids is None:
+        dialog = library_ui(node)['DeployDialog'](source, bool(replace is not None and replace.eval()), hou.qt.mainWindow())
+        if not (dialog.exec_() if hasattr(dialog, 'exec_') else dialog.exec()):
+            return []
+        source, item_ids = dialog.source, dialog.chosen
+        if replace is not None:
+            replace.set(int(dialog.replace.isChecked()))
+    chosen = [a for a in gallery_assets(source) if a['id'] in item_ids] if source is not None else []
+    if not chosen:
+        return []
+    with hou.undos.group('Arraytron: deploy %d gallery assets' % len(chosen)):
+        if replace is not None and replace.eval():
+            node.parm('protos').set(0)
+        return [add_to_bank(node, dict(a, prim=default_prim_of(a['file']))) for a in chosen]
 
 def usd_files_in(folder, recursive=True):
     found = []

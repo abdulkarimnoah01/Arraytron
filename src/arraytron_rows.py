@@ -6,7 +6,7 @@
 import numpy as np
 
 ROWS_ID_STRIDE=20000000
-ROWS_MAX=50
+ROWS_MAX=10000
 ROWS_MODES=(0,3,4)                # Line, Circle, Curve
 ROWS_STREAM=96
 ROWS_WRAP=False                    # v1.22.0 (the builder sets it True): Stagger Rows cycles (a value of 1.85 is 0.85) and, in a Circle, turns the odd rings about the centre instead of pushing them along the tangent

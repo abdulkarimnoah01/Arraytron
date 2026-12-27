@@ -1,4 +1,4 @@
-# Arraytron documentation index (v1.38.3)
+# Arraytron documentation index (v1.39.0)
 
 Start with the **User guide**. Everything is plain Markdown in `docs/`; the project status is the top section of `STATUS.md`, the user-facing overview is `README.md`, and the working rules for developers are in `CLAUDE.md`.
 
@@ -61,3 +61,4 @@ Start with the **User guide**. Everything is plain Markdown in `docs/`; the proj
 * `EDIT.md` - the Edit tab: select instances in the viewport and move, rotate, scale or delete them live, a real-time edit store (v1.35.0).
 * `LOOKDEV.md` - the Lookdev tab: materials per prototype, values that vary per instance in the material network, ready-made USD assets (v1.35.0).
 * `MIRROR.md` - Mirror, the Mirror tab: planes, custom planes, radial and kaleidoscope, any number of operations, flipping (v1.34.0).
+* `OPTIMIZATION_AND_PERFORMANCE.md` - everything that keeps a scene light: camera culling and density, LODs and the LOD generator, the Points Only / Boxes / Spheres displays, big surfaces and Reduced Proxy, caches, Max Instances (v1.38.3).
